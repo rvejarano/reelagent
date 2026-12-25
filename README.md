@@ -2,6 +2,8 @@
 
 **An open-source video editor for real estate agents, run by Claude Code.**
 
+https://github.com/user-attachments/assets/fc8529ea-e8ef-4246-94ec-b92690893236
+
 Put a home's clips in a folder and tell Claude "edit the Oak Street listing". You get back a vertical
 Reel of about 20 seconds, with the home's best feature by the second shot.
 
