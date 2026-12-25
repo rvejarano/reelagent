@@ -5,16 +5,16 @@
 #                                         browser pane (the Claude app's built-in browser)
 #   bash scripts/review.sh stop       -> stop the server
 # The server keeps running after this script (and after the Claude session) ends; it only listens
-# on this Mac and only serves files inside the Listings folder. Log: /tmp/rv-studio-review-room.log
+# on this Mac and only serves files inside the Listings folder. Log: /tmp/reelagent-review-room.log
 set -e
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
 PORT=5280
-# Listings folder: "listings" in settings.json, else $RV_STUDIO_LISTINGS, else ~/Movies/Listings
+# Listings folder: "listings" in settings.json, else $REELAGENT_LISTINGS, else ~/Movies/Listings
 # (the same rule as the studio, so both pages show the same folder).
 LISTINGS="$(python3 -I -c 'import json,os,sys
 try: s=json.load(open(sys.argv[1]))
 except Exception: s={}
-p=(s.get("listings") if isinstance(s,dict) else None) or os.environ.get("RV_STUDIO_LISTINGS") or "~/Movies/Listings"
+p=(s.get("listings") if isinstance(s,dict) else None) or os.environ.get("REELAGENT_LISTINGS") or "~/Movies/Listings"
 print(os.path.expanduser(str(p)))' "$SKILL/settings.json")"
 URL="http://localhost:$PORT"
 PY=$(command -v python3)
@@ -27,9 +27,9 @@ if [ "$1" = "stop" ]; then
 fi
 if ! running; then
   # a subshell + nohup detaches it from this shell, so it survives the end of the Claude session
-  (cd "$SKILL" && nohup "$PY" -I review-room/server.py "$PORT" "$LISTINGS" > /tmp/rv-studio-review-room.log 2>&1 &)
+  (cd "$SKILL" && nohup "$PY" -I review-room/server.py "$PORT" "$LISTINGS" > /tmp/reelagent-review-room.log 2>&1 &)
   for _ in 1 2 3 4 5 6 7 8 9 10; do running && break; sleep 0.5; done
-  running || { echo "The Review Room didn't start. Log:"; tail -5 /tmp/rv-studio-review-room.log; exit 1; }
+  running || { echo "The Review Room didn't start. Log:"; tail -5 /tmp/reelagent-review-room.log; exit 1; }
 fi
 if [ "$1" = "--no-browser" ]; then
   echo "Review Room is running at $URL (videos from $LISTINGS)."

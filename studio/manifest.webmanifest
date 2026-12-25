@@ -1,6 +1,6 @@
 {
-  "name": "RV Studio",
-  "short_name": "RV Studio",
+  "name": "ReelAgent Studio",
+  "short_name": "ReelAgent",
   "start_url": "/#home",
   "display": "standalone",
   "background_color": "#070b1d",

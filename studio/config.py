@@ -1,9 +1,9 @@
 """Where the studio finds things on the agent's Mac, and the one setting it saves (the studio look).
 
-Everything is relative to the RV Studio skill folder (the folder above studio/), so the same code runs
-from ~/.claude/skills/rv-studio or from a copy anywhere else.
+Everything is relative to the ReelAgent skill folder (the folder above studio/), so the same code runs
+from ~/.claude/skills/reelagent or from a copy anywhere else.
 
-The Listings folder, in this order: "listings" in settings.json, then $RV_STUDIO_LISTINGS, then
+The Listings folder, in this order: "listings" in settings.json, then $REELAGENT_LISTINGS, then
 ~/Movies/Listings (what scripts/setup.sh makes). scripts/review.sh uses the same rule.
 """
 import json
@@ -31,7 +31,7 @@ def settings():
 
 
 def listings_dir():
-    p = settings().get("listings") or os.environ.get("RV_STUDIO_LISTINGS") or "~/Movies/Listings"
+    p = settings().get("listings") or os.environ.get("REELAGENT_LISTINGS") or "~/Movies/Listings"
     return os.path.realpath(os.path.expanduser(str(p)))
 
 

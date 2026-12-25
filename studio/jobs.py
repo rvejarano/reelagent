@@ -1,6 +1,6 @@
-"""Runs Claude jobs for RV Studio, one at a time, on this Mac, with the agent's Claude plan.
+"""Runs Claude jobs for ReelAgent Studio, one at a time, on this Mac, with the agent's Claude plan.
 
-A job is `claude -p` started in the RV Studio skill folder, with the listing folder added, a short set
+A job is `claude -p` started in the ReelAgent skill folder, with the listing folder added, a short set
 of studio rules, and a fixed list of allowed tools; anything else is refused without asking. No MCP
 servers are loaded (so no messages, no posting). Progress is read live from Claude's stream-json output.
 
@@ -38,9 +38,9 @@ ALLOWED = [
     "Bash(bash scripts/sheets.sh:*)",
 ]
 
-RULES = """You are running unattended inside RV Studio, the agent's listing studio on their Mac.
+RULES = """You are running unattended inside ReelAgent Studio, the agent's listing studio on their Mac.
 Nobody can answer questions during this job: make the sensible choice, and say what you assumed at the end.
-- Follow the RV Studio skill: read SKILL.md in the current folder first (and ADVANCED.md if needed).
+- Follow the ReelAgent skill: read SKILL.md in the current folder first (and ADVANCED.md if needed).
 - Never post, publish, upload or send anything, and never change anything outside this Mac.
 - Never delete, move or overwrite original clips, and keep earlier finished videos: when you re-render,
   first copy the reviewed version the way the skill says (v1, v2 …).

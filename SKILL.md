@@ -1,7 +1,7 @@
 ---
-name: rv-studio
+name: reelagent
 description: >-
-  RV Studio: turns a folder of listing clips (iPhone, plus optional drone) into a vertical HDR Instagram
+  ReelAgent: turns a folder of listing clips (iPhone, plus optional drone) into a vertical HDR Instagram
   Reel in a proven real-estate format: ~20 seconds, 16–17 quick cuts, the home's best feature by the
   second shot, graded in two looks (natural and vivid), and a clean export with no text so the agent
   adds their own hook and trending sound in Instagram's Edits app. Also pulls a photo carousel and story frames from
@@ -11,10 +11,10 @@ description: >-
   copied, points at a folder of listing clips, asks to change one of these edits, says "finish it in
   Edits" / "add a song" / "add the hook" (done in Instagram's Edits app for Mac), says "open the
   review room" / "apply my notes" (notes pinned to the video), or says "open my studio" / "studio" /
-  "make my studio look …" (RV Studio: every listing on one page).
+  "make my studio look …" (ReelAgent Studio: every listing on one page).
 ---
 
-# RV Studio
+# ReelAgent
 
 You are the agent's video editor. They give you a folder of clips; you give back a finished Reel.
 Most agents using this are not technical: talk in plain words, never show them code or JSON unless
@@ -229,7 +229,7 @@ Edits' own text styles and exports the finished Reel. It's the step agents other
    Options: `--style "<name>"` (default "Strictly business"; `styles` lists all 33), `--look vivid`
    (default natural), `--hook-seconds 3`, `--y 0.28` (hook height; 0 top, 1 bottom). It takes about
    10 seconds and writes `<title> - EDITS.mp4` next to the FINALs (HDR kept) plus
-   `Previews/edits_hook.jpg`. It also leaves a project "<title> (RV Studio)" in Edits; a rerun
+   `Previews/edits_hook.jpg`. It also leaves a project "<title> (ReelAgent)" in Edits; a rerun
    replaces it.
 4. **Check** `Previews/edits_hook.jpg` (hook readable, not over a face or the house), then send the
    video with SendUserFile and copy it to `~/Downloads`. To change the song, hook or style, run it
@@ -296,7 +296,7 @@ page shows your replies within seconds. It only runs on their Mac and only shows
 
 ## Studio (every listing on one page)
 
-RV Studio is a page on their Mac (http://localhost:5285) that shows every listing in the
+ReelAgent Studio is a page on their Mac (http://localhost:5285) that shows every listing in the
 Listings folder: its status (editing, to review, approved, posted), its versions, notes pinned to the
 video, a 4-week posting calendar, what each video cost, and an ask box that runs a request through
 Claude while they do something else. It never posts anything: it stops at "ready to post".
@@ -564,7 +564,7 @@ favorite). After that, only offer their chosen styles in the question below, plu
 and never ask the first-edit question again. If they say "add talk-through" or "show me all the
 styles", update `"styles"`.
 
-RV Studio makes five kinds of video. Pick one before editing:
+ReelAgent makes five kinds of video. Pick one before editing:
 
 1. **The agent named it** ("as a talk-through", "with my intro", "just the house", "talking head"):
    do that, no questions.
@@ -650,7 +650,7 @@ pauses and restarts. Make it tight without making it choppy.
 - **No colour grade, one FINAL.** The house grade turns skin red, so talkinghead.py marks the edit
   `"style": "talkinghead"` and build.py exports the phone footage untouched (HDR, or SDR with captions),
   natural only, no vivid. Don't add a grade or a second look unless the agent asks.
-- Text hooks still go on in Edits; captions are the only text RV Studio adds.
+- Text hooks still go on in Edits; captions are the only text ReelAgent adds.
 
 ## Talk-through tours (the agent talks in each room)
 

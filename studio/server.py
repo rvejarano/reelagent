@@ -1,4 +1,4 @@
-"""RV Studio: every listing on one page. The page, the listing videos and a small JSON API.
+"""ReelAgent Studio: every listing on one page. The page, the listing videos and a small JSON API.
 Runs on this Mac only (127.0.0.1); scripts/studio.sh starts and stops it.
 
   python3 -I studio/server.py [port]      default 5285
@@ -161,7 +161,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if path == "/api/jobs":
                 return self.send_json(jobs.listing_jobs())
             if path == "/api/ping":
-                return self.send_json({"ok": True, "app": "rv-studio"})
+                return self.send_json({"ok": True, "app": "reelagent-studio"})
             if path.startswith("/media/"):
                 root = config.listings_dir()
                 return self.stream(root, os.path.join(root, path[len("/media/"):]))
@@ -285,5 +285,5 @@ if __name__ == "__main__":
     # Claim the port first: a second copy fails here, before it can touch the job files the first one owns.
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
     jobs.start()
-    print(f"RV Studio on http://127.0.0.1:{port}")
+    print(f"ReelAgent Studio on http://127.0.0.1:{port}")
     srv.serve_forever()

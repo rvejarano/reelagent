@@ -1,4 +1,4 @@
-"""Finish a RV Studio Reel in Instagram's Edits app for Mac: song + hook text, then export.
+"""Finish a ReelAgent Reel in Instagram's Edits app for Mac: song + hook text, then export.
 
 Edits (Mac) has a local automation server: Edits > Settings > Automation. This script talks to it.
 
@@ -11,7 +11,7 @@ Edits (Mac) has a local automation server: Edits > Settings > Automation. This s
         [--hook-seconds 3] [--y 0.28] [--song-volume 1.0]
 
 Only uses the Python standard library. The connection (address + access token) is saved outside the
-skill folder, in ~/Library/Application Support/RV Studio/edits.json, so it is never shared with the code.
+skill folder, in ~/Library/Application Support/ReelAgent/edits.json, so it is never shared with the code.
 """
 import argparse
 import json
@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-CONF = Path.home() / "Library/Application Support/RV Studio/edits.json"
+CONF = Path.home() / "Library/Application Support/ReelAgent/edits.json"
 DEFAULT_STYLE = "Strictly business"
 
 HOW_TO_TURN_ON = (
@@ -103,7 +103,7 @@ def cmd_connect(line):
                          "Edits > Settings > Automation and paste it again.")
     conf = {"url": url.group(0) if url else "http://127.0.0.1:19501/mcp", "token": tok}
     rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                       "clientInfo": {"name": "rv-studio", "version": "1"}}, conf=conf, timeout=10)
+                       "clientInfo": {"name": "reelagent", "version": "1"}}, conf=conf, timeout=10)
     CONF.parent.mkdir(parents=True, exist_ok=True)
     CONF.write_text(json.dumps(conf))
     os.chmod(CONF, 0o600)
@@ -231,13 +231,13 @@ def cmd_finish(a):
         call("saveProject", quiet_fail=True)
         call("closeProject")
         wait_screen("home")
-    # a rerun replaces this listing's earlier RV Studio project instead of piling up copies
+    # a rerun replaces this listing's earlier ReelAgent project instead of piling up copies
     for pr in call("projects").get("projects") or []:
-        if pr.get("name") == f"{title} (RV Studio)":
+        if pr.get("name") == f"{title} (ReelAgent)":
             call("deleteProject", {"id": pr["id"]}, quiet_fail=True)
     call("newProject")
     wait_screen("editor")
-    call("setTitle", {"name": f"{title} (RV Studio)"}, quiet_fail=True)
+    call("setTitle", {"name": f"{title} (ReelAgent)"}, quiet_fail=True)
 
     # the Reel
     call("importMedia", {"path": str(src)})
@@ -345,7 +345,7 @@ def cmd_finish(a):
         "hook": a.hook,
         "style": a.style,
         "from": src.name,
-        "edits_project": f"{title} (RV Studio)",
+        "edits_project": f"{title} (ReelAgent)",
     }, indent=1))
 
 

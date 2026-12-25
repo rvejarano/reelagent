@@ -334,7 +334,7 @@ def start_build(rel, segments):
         raise ValueError("a rebuild is already running")
     py = os.path.join(SKILL, ".venv", "bin", "python")
     if not os.path.exists(py):
-        raise ValueError("RV Studio isn't set up yet (run scripts/setup.sh)")
+        raise ValueError("ReelAgent isn't set up yet (run scripts/setup.sh)")
     new = apply_edit(folder, cfg, segments)
     m = re.match(r"(.*?)(?: v(\d+))?$", cfg["title"])
     n = int(m.group(2) or 1)

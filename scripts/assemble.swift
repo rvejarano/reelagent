@@ -101,7 +101,7 @@ if srcTracks.contains(where: { $0 == nil }) {
     exit(1)
 }
 let shape = { (t: AVAssetTrack) in "\(t.naturalSize) \(t.preferredTransform.a) \(t.preferredTransform.b) \(t.nominalFrameRate.rounded())" }
-if Set(srcTracks.map { shape($0!) }).count == 1 && ProcessInfo.processInfo.environment["RV_STUDIO_PER_SHOT"] == nil {
+if Set(srcTracks.map { shape($0!) }).count == 1 && ProcessInfo.processInfo.environment["REELAGENT_PER_SHOT"] == nil {
     let comp = AVMutableComposition()
     let track = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid)!
     var at = CMTime.zero

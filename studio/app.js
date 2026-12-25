@@ -1,4 +1,4 @@
-// RV Studio page. Data comes from server.py (/api/...); every change is saved there right away.
+// ReelAgent Studio page. Data comes from server.py (/api/...); every change is saved there right away.
 // Clicks are handled in one place (data-act attributes), so names with odd characters are safe.
 
 const ICON = {
@@ -9,7 +9,7 @@ const ICON = {
   cal:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
   cost:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M16 7.5c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 2.6 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3"/></svg>',
 };
-// The RV Studio mark: a roofline over a play triangle.
+// The ReelAgent mark: a roofline over a play triangle.
 const MARK = '<svg viewBox="178 224.5 511 511" width="26" height="26"><defs><linearGradient id="mk-h" x1="202" y1="0" x2="665" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1897F2"/><stop offset="1" stop-color="#985CF4"/></linearGradient><linearGradient id="mk-p" x1="381" y1="457" x2="516" y2="617" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5AB8F8"/><stop offset="1" stop-color="#8A5CF4"/></linearGradient></defs><path d="M228 673 V502 Q228 470 254 451 L407 339 Q433.5 320 460 339 L613 451 Q639 470 639 502 V673" fill="none" stroke="url(#mk-h)" stroke-width="52" stroke-linejoin="round" stroke-linecap="butt"/><path d="M381 457 L381 617 L516 537 Z" fill="url(#mk-p)" stroke="url(#mk-p)" stroke-width="28" stroke-linejoin="round"/></svg>';
 
 const STATUS = {
@@ -60,7 +60,7 @@ function nav(){
   const a = (id, icon, label, num, wide) =>
     `<a href="#${id}" class="${on === id ? "on" : ""} ${wide ? "wide" : ""}">${ICON[icon]}<span>${label}</span>${num ? `<span class="n">${num}</span>` : ""}</a>`;
   $("nav").innerHTML = `
-    <div class="brand">${MARK}RV Studio</div>
+    <div class="brand">${MARK}ReelAgent Studio</div>
     ${a("home","home","Home")}
     <div class="group">Make</div>
     ${a("listings","list","Listings", n.length)}
@@ -312,7 +312,7 @@ function jobCards(list, compact){
         ${j.denied && j.denied.length ? `<div class="small warn">Skipped (not allowed in studio jobs): ${j.denied.map(esc).join("; ")}</div>` : ""}
         ${compact ? "" : `<details><summary class="small">${j.steps.length} step${j.steps.length === 1 ? "" : "s"}</summary>
           <ol class="steps">${j.steps.map(s => `<li>${esc(s.text)}</li>`).join("")}</ol>
-          <div class="small">Continue this job in Terminal: <code>cd '${esc(ME.skill || "~/.claude/skills/rv-studio")}' && claude --resume ${esc(j.session)}</code></div></details>`}
+          <div class="small">Continue this job in Terminal: <code>cd '${esc(ME.skill || "~/.claude/skills/reelagent")}' && claude --resume ${esc(j.session)}</code></div></details>`}
       </div>
       ${j.status === "running" || j.status === "queued" ? `<button class="btn ghost" data-act="canceljob" data-id="${j.id}">Stop</button>` : ""}
     </div>`;

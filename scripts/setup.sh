@@ -10,9 +10,9 @@ export HOMEBREW_NO_ASK=1 HOMEBREW_NO_ENV_HINTS=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 stop() { echo; echo "Setup stopped: $1"; exit 1; }
 
 # ---- what this Mac needs first ----
-[ "$(uname)" = Darwin ] || stop "RV Studio needs a Mac. It uses Apple's video tools."
+[ "$(uname)" = Darwin ] || stop "ReelAgent needs a Mac. It uses Apple's video tools."
 [ "$(uname -m)" = arm64 ] || [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] \
-  || stop "RV Studio needs a Mac with Apple silicon (M1 or newer)."
+  || stop "ReelAgent needs a Mac with Apple silicon (M1 or newer)."
 command -v avconvert >/dev/null || stop "avconvert is missing. It comes with macOS; update macOS and try again."
 xcode-select -p >/dev/null 2>&1 && command -v swiftc >/dev/null \
   || stop "Apple's Command Line Tools are missing. Run  xcode-select --install , click Install, then run this again."

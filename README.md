@@ -1,4 +1,4 @@
-# RV Studio
+# ReelAgent
 
 **An open-source video editor for real estate agents, run by Claude Code.**
 
@@ -36,8 +36,8 @@ It never posts anything. It stops at a finished video.
 ## Install
 
 ```bash
-git clone https://github.com/rvejarano/rv-studio.git ~/.claude/skills/rv-studio
-bash ~/.claude/skills/rv-studio/scripts/setup.sh
+git clone https://github.com/rvejarano/reelagent.git ~/.claude/skills/reelagent
+bash ~/.claude/skills/reelagent/scripts/setup.sh
 ```
 
 Setup installs ffmpeg and whisper.cpp if you don't have them, and downloads a speech model (about 470 MB).
@@ -52,7 +52,7 @@ Setup installs ffmpeg and whisper.cpp if you don't have them, and downloads a sp
 To open the Studio, say "open my studio", or run:
 
 ```bash
-bash ~/.claude/skills/rv-studio/scripts/studio.sh
+bash ~/.claude/skills/reelagent/scripts/studio.sh
 ```
 
 ## How it works
@@ -81,4 +81,4 @@ Claude looks at the clips and makes the editing choices. The rendering and trans
 [MIT](LICENSE). Setup downloads other open-source tools that have their own licenses, including FFmpeg,
 whisper.cpp, OpenCV and the Montserrat font.
 
-RV Studio isn't affiliated with Anthropic, Apple, Instagram or Meta.
+ReelAgent isn't affiliated with Anthropic, Apple, Instagram or Meta.

@@ -1,27 +1,27 @@
 #!/bin/bash
-# RV Studio: every listing on one page (status, versions, notes, calendar, costs, the ask box).
+# ReelAgent Studio: every listing on one page (status, versions, notes, calendar, costs, the ask box).
 #   bash scripts/studio.sh               start it if it isn't running, then open http://localhost:5285
 #   bash scripts/studio.sh --no-browser  start it only (Claude opens the page in its own browser pane)
 #   bash scripts/studio.sh restart       restart it (after an update)
 #   bash scripts/studio.sh stop          stop it
 #   bash scripts/studio.sh always-on     keep it running: starts at login, restarts if it stops
 #   bash scripts/studio.sh always-on off back to starting it only when asked
-# It only listens on this Mac. Log: /tmp/rv-studio.log (or studio/server.log when always on).
+# It only listens on this Mac. Log: /tmp/reelagent-studio.log (or studio/server.log when always on).
 set -e
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
 PORT=5285
 URL="http://localhost:$PORT"
-LABEL=com.rvstudio.app
+LABEL=com.reelagent.app
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 PY="$(command -v python3)"
 
-running() { curl -s -m 2 "$URL/api/ping" 2>/dev/null | grep -q '"rv-studio"'; }
+running() { curl -s -m 2 "$URL/api/ping" 2>/dev/null | grep -q '"reelagent-studio"'; }
 start() {
   if running; then return 0; fi
   # a subshell + nohup detaches it from this shell, so it keeps running after the Claude session ends
-  (cd "$SKILL" && PATH="$HOME/.local/bin:$PATH" nohup "$PY" -I studio/server.py "$PORT" > /tmp/rv-studio.log 2>&1 &)
+  (cd "$SKILL" && PATH="$HOME/.local/bin:$PATH" nohup "$PY" -I studio/server.py "$PORT" > /tmp/reelagent-studio.log 2>&1 &)
   for _ in $(seq 1 20); do running && return 0; sleep 0.5; done
-  echo "The studio didn't start. Log:"; tail -5 /tmp/rv-studio.log; exit 1
+  echo "The studio didn't start. Log:"; tail -5 /tmp/reelagent-studio.log; exit 1
 }
 
 case "$1" in

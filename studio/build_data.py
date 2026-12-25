@@ -6,7 +6,7 @@ Each listing's studio state lives in <Listing>/studio.json, written only by the 
   {"status": "editing" | "review" | "approved" | "posted",
    "approved": "<video file name>", "planned": "2026-12-18T18:30", "posted": "2026-12-20", "updated": "..."}
 Without studio.json the status is guessed from the files: edit.json or EDITS but no FINAL -> editing,
-any finished video -> review. Costs come from cost.json (RV Studio's cost log). Videos are only read.
+any finished video -> review. Costs come from cost.json (ReelAgent's cost log). Videos are only read.
 """
 import datetime as dt
 import json
@@ -21,7 +21,7 @@ sys.path.insert(0, HERE)
 import config  # noqa: E402
 
 POSTERS = os.path.join(HERE, "posters")
-# Folders RV Studio keeps inside Listings that aren't listings.
+# Folders ReelAgent keeps inside Listings that aren't listings.
 SKIP = {"Previews", "Photos", "node_modules"}
 STATUSES = ("editing", "review", "approved", "posted")
 # Camera originals (iPhone, DJI, Canon, Sony, GoPro) are footage, not versions of the video.
