@@ -1,0 +1,26 @@
+# made by scripts/setup.sh
+/.venv/
+/bin/
+/assets/fonts/
+/assets/models/
+/assets/sfx/
+
+# yours: settings, notes and job history stay on your Mac
+/settings.json
+/custom-looks/
+/review-room/notes/
+/review-room/drafts/
+/review-room/transcripts/
+/studio/jobs/
+/studio/posters/
+*.log
+
+# never commit footage or renders
+*.mov
+*.MOV
+*.mp4
+*.MP4
+
+__pycache__/
+.DS_Store
+.env*

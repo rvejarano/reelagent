@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Room</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap">
+<style>
+/* Editor layout: videos | player | notes. One dark theme, the accent is the listing-outline yellow. */
+:root{
+  --bg:#111315; --panel:#181b1e; --raised:#20242a; --line:#2b3037; --ink:#e8eaec; --muted:#8b939d;
+  --accent:#f2c200; --accent-ink:#141414; --open:#f2c200; --done:#56c48a; --danger:#e5604d;
+  --sans:"Inter Tight",system-ui,-apple-system,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);display:grid;grid-template-columns:270px minmax(0,1fr) 360px;height:100vh;overflow:hidden}
+button{font:inherit;color:inherit;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:#3d444d}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+aside{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.brand{padding:16px 16px 10px;display:flex;align-items:baseline;gap:8px}
+.brand b{font-size:17px;letter-spacing:-.01em}
+.brand span{color:var(--muted);font-size:12px}
+#search{margin:0 12px 10px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit}
+#list{overflow:auto;padding:0 6px 16px}
+.folder{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:12px 10px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vid{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:7px 10px}
+.vid:hover{background:var(--raised)}
+.vid.on{background:var(--raised);box-shadow:inset 3px 0 0 var(--accent)}
+.vid .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid .age{color:var(--muted);font-size:11px}
+.badge{font:500 11px var(--mono);background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:0 6px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.top:has(+ #versions:not(:empty)){border-bottom:0}
+.top h1{font-size:15px;font-weight:600;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.top .meta{color:var(--muted);font-size:12px}
+#versions{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;border-bottom:1px solid var(--line)}
+#versions:empty{display:none}
+#versions button{padding:3px 9px;font-size:12px}
+#versions button.on{border-color:var(--accent);color:var(--accent)}
+#versions .badge{margin-left:4px}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;padding:6px 12px;border-radius:6px}
+#status{color:var(--danger);font-size:12px}
+#status:empty{display:none}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;position:relative}
+video{max-width:100%;max-height:100%;display:block}
+#empty{color:var(--muted);text-align:center;padding:24px}
+.controls{padding:10px 16px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+#bar{position:relative;height:22px;cursor:pointer}
+#bar .track{position:absolute;left:0;right:0;top:9px;height:4px;background:var(--line);border-radius:2px}
+#bar .fill{position:absolute;left:0;top:9px;height:4px;background:var(--ink);border-radius:2px}
+#bar .head{position:absolute;top:3px;width:2px;height:16px;background:var(--ink);transform:translateX(-1px)}
+#bar .mark{position:absolute;top:0;width:10px;height:10px;border-radius:50%;transform:translateX(-5px);border:2px solid var(--panel)}
+#bar .mark.open{background:var(--open)} #bar .mark.resolved{background:var(--done)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tc{font:500 15px var(--mono);font-variant-numeric:tabular-nums}
+.tc small{color:var(--muted);font-size:13px}
+#play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;min-width:64px}
+.spacer{flex:1}
+#vol{width:90px;accent-color:var(--accent)}
+.compose{display:flex;gap:8px;align-items:flex-start}
+.compose .at{font:500 12px var(--mono);color:var(--accent);padding-top:9px;white-space:nowrap}
+#note{flex:1;min-height:38px;max-height:120px;resize:vertical;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit}
+#post{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.hint{color:var(--muted);font-size:12px}
+.side{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.tabs{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border-color:transparent}
+.tabs button.on{background:var(--raised);border-color:var(--line)}
+#panel{overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.note{border:1px solid var(--line);border-radius:8px;background:var(--raised);padding:10px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px}
+.note img{width:72px;border-radius:4px;display:block;cursor:pointer;background:#000}
+.note .t{font:500 12px var(--mono);color:var(--accent);background:none;border:0;padding:0}
+.note.resolved .t{color:var(--done)}
+.note p{margin:4px 0 0;white-space:pre-wrap;word-wrap:break-word}
+.note .reply{margin-top:6px;padding:6px 8px;border-left:2px solid var(--done);color:#c9d0d6;font-size:13px;background:#1a1e22}
+.note .acts{display:flex;gap:6px;margin-top:8px}
+.note .acts button{padding:3px 8px;font-size:12px}
+.note .acts button.warn{border-color:var(--danger);color:var(--danger)}
+.seg{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;background:none;border:0;text-align:left;width:100%}
+.seg:hover{background:var(--raised)} .seg.now{background:var(--raised);box-shadow:inset 3px 0 0 var(--accent)}
+.seg .mono{color:var(--muted);font-size:12px}
+.empty{color:var(--muted);text-align:center;padding:28px 8px}
+/* Shots tab: the edit's shots in order, other takes of the selected shot, rebuild */
+#bar .tick{position:absolute;top:6px;width:1px;height:10px;background:#59616b;pointer-events:none}
+.edbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:sticky;top:-12px;background:var(--panel);padding:8px 0;margin-top:-8px;z-index:2;border-bottom:1px solid var(--line)}
+.edbar .go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.edbar button:disabled{opacity:.4;cursor:default}
+.edbar .st{color:var(--muted);font-size:12px;flex:1;min-width:120px}
+.edbar .st.err{color:var(--danger)}
+.edbar .st.dirty{color:var(--accent);font-weight:600}
+.edbar .go:not(:disabled){box-shadow:0 0 0 3px #f2c20040}
+#tShots .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:5px;vertical-align:1px}
+.shot{display:grid;grid-template-columns:20px 40px minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--raised);padding:5px 8px 5px 4px;cursor:pointer;text-align:left;width:100%}
+.shot img{width:40px;height:71px;object-fit:cover;border-radius:4px;background:#000;display:block}
+.shot .grip{color:var(--muted);text-align:center;cursor:grab;font-size:13px;line-height:1;user-select:none}
+.shot .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shot .sub{color:var(--muted);font:500 11px var(--mono)}
+.shot .chg{color:var(--accent);font:500 11px var(--mono)}
+.shot.now{box-shadow:inset 3px 0 0 var(--accent)}
+.shot.sel{border-color:var(--accent)}
+.shot.locked{cursor:default;opacity:.75}
+.shot.over{box-shadow:0 -3px 0 var(--accent)}
+.shot.dragging{opacity:.35}
+.detail{border:1px solid var(--accent);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#1a1e22}
+.trim{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
+.trim button{padding:2px 8px}
+.trim .val{font:500 12px var(--mono);min-width:38px;text-align:center}
+.trim .rm{margin-left:auto;border-color:var(--danger);color:var(--danger)}
+.takes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.take{position:relative;padding:0;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:9/16;display:block}
+.take img,.take video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.take .lab{position:absolute;left:0;right:0;bottom:0;font:500 10px var(--mono);padding:10px 4px 3px;background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:left;white-space:nowrap;overflow:hidden}
+.take .used{position:absolute;top:4px;left:4px;font:500 10px var(--mono);background:rgba(0,0,0,.7);border-radius:4px;padding:0 4px;color:var(--muted)}
+.take .add{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.7);border:1px solid #fff5;display:grid;place-items:center;font-weight:700;line-height:1}
+.take:hover{border-color:var(--accent)}
+.room{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.linkbtn{background:none;border:0;color:var(--accent);padding:0;text-align:left;font-size:12px}
+@media (max-width:1100px){body{grid-template-columns:220px minmax(0,1fr) 300px}}
+/* Narrow (the Claude app's browser pane): player and notes/shots stay side by side, the video list drops below */
+@media (max-width:820px){body{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:100vh auto;overflow:auto;height:auto}main{order:1;height:100vh}.side{order:2;height:100vh}aside{order:3;grid-column:1/-1;max-height:60vh;border-right:0;border-top:1px solid var(--line)}.controls .hint{display:none}}
+@media (max-width:560px){body{grid-template-columns:1fr;grid-template-rows:auto}main{height:92vh}.side{height:auto;max-height:70vh}aside{grid-column:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><b>Review Room</b><span>RV Studio</span></div>
+  <input id="search" type="search" placeholder="Search videos" aria-label="Search videos">
+  <div id="list"></div>
+</aside>
+
+<main>
+  <div class="top"><h1 id="title">Pick a video</h1><span class="meta mono" id="meta"></span></div>
+  <div id="versions" aria-label="Versions"></div>
+  <div id="stage"><div id="empty">Choose a video from the list to review it.</div><video id="v" preload="auto" playsinline hidden></video><div id="toast" hidden></div></div>
+  <div class="controls">
+    <div id="bar" aria-label="Timeline"><div class="track"></div><div class="fill" id="fill"></div><div class="head" id="head"></div></div>
+    <div class="row">
+      <button id="back5" title="Back 5 s (J / ←)">« 5s</button>
+      <button id="prevf" title="Back 1 frame (,)">‹ 1f</button>
+      <button id="play" title="Play / pause (Space)">Play</button>
+      <button id="nextf" title="Forward 1 frame (.)">1f ›</button>
+      <button id="fwd5" title="Forward 5 s (L / →)">5s »</button>
+      <span class="tc" id="tc">00:00:00:00 <small>/ 00:00:00:00</small></span>
+      <span class="spacer"></span>
+      <button id="speed" title="Playback speed">1×</button>
+      <button id="mute" title="Mute (M)">Sound</button>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+      <button id="full" title="Fullscreen (F)">Full</button>
+    </div>
+    <div class="compose">
+      <span class="at" id="at">@ 00:00:00:00</span>
+      <textarea id="note" placeholder="Note at this moment, e.g. hold the kitchen shot a beat longer"></textarea>
+      <button id="post">Post</button>
+    </div>
+    <div class="hint">Typing pauses the video and pins the note to that frame; scrubbing while you type moves the pin. Enter posts, Shift+Enter adds a line, Esc clears. Then tell Claude "apply my notes". <span id="status"></span></div>
+  </div>
+</main>
+
+<section class="side">
+  <div class="tabs">
+    <button id="tOpen" class="on">Open <span id="cOpen" class="mono"></span></button>
+    <button id="tDone">Resolved <span id="cDone" class="mono"></span></button>
+    <button id="tText">Transcript</button>
+    <button id="tShots" hidden>Shots</button>
+  </div>
+  <div id="panel"></div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+const v = $("#v");
+let all = [], cur = null, curMtime = 0, fps = 30, notes = [], notesSig = "", tab = "open";
+let segs = null, transcribing = false, pinT = null, speed = 1, armed = null;
+let edit = null, clips = [], work = null, sel = null, showAll = false, building = false, buildMsg = "", dragI = null;
+
+async function api(p, body) {
+  try {
+    const r = await fetch(p, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    $("#status").textContent = "";
+    return j;
+  } catch (e) {
+    $("#status").textContent = "Couldn't reach the Review Room server (" + e.message + "). Is it still running?";
+    throw e;
+  }
+}
+const q = p => "video=" + encodeURIComponent(p);
+const pad = n => String(n).padStart(2, "0");
+function tc(t) {
+  const r = Math.round(fps), f = Math.round((t || 0) * fps);
+  const s = Math.floor(f / r);
+  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}:${pad(f % r)}`;
+}
+function ago(ms) {
+  const m = (Date.now() - ms) / 60000;
+  if (m < 60) return Math.max(1, Math.round(m)) + "m";
+  if (m < 1440) return Math.round(m / 60) + "h";
+  return Math.round(m / 1440) + "d";
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+// "905 Avondale - FINAL" and "905 Avondale v2" share the stem "905 Avondale": treated as versions of one edit
+function stem(name) {
+  let s = name.replace(/\.(mp4|mov|m4v)$/i, ""), prev;
+  do { prev = s; s = s.replace(/\s*[-–_]?\s*(v\d+\w*|final|draft|silent|\([^)]*\))\s*$/i, ""); } while (s !== prev);
+  return s.trim().toLowerCase();
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2500);
+}
+
+// ---------- video list (refreshes so new renders show up) ----------
+async function loadList() {
+  try { all = await api("/api/videos"); } catch (e) { return; }
+  renderList(); renderVersions();
+  const row = all.find(x => x.path === cur);
+  if (row && curMtime && row.mtime !== curMtime) {             // re-rendered under the same name: reload in place
+    const t = v.currentTime; curMtime = row.mtime;
+    v.src = "/media?" + q(cur) + "&m=" + row.mtime;
+    v.addEventListener("loadedmetadata", () => { seek(t); }, {once: true});
+    segs = null; toast("Updated: new render loaded");
+  }
+}
+function renderList() {
+  const f = $("#search").value.toLowerCase(), groups = {};
+  all.filter(x => x.path.toLowerCase().includes(f)).forEach(x => (groups[x.folder] ||= []).push(x));
+  const html = Object.entries(groups).map(([g, xs]) =>
+    `<div class="folder" title="${esc(g)}">${esc(g === "." ? "Listings" : g)}</div>` +
+    xs.map(x => `<button class="vid${cur === x.path ? " on" : ""}" data-p="${esc(x.path)}" title="${esc(x.path)}">
+      <span class="n">${esc(x.name)}</span>${x.open ? `<span class="badge">${x.open}</span>` : ""}<span class="age">${ago(x.mtime * 1000)}</span></button>`).join("")
+  ).join("") || `<div class="empty">No videos found.</div>`;
+  if ($("#list").innerHTML !== html) $("#list").innerHTML = html;
+}
+$("#list").addEventListener("click", e => { const b = e.target.closest(".vid"); if (b) open(b.dataset.p); });
+$("#search").addEventListener("input", renderList);
+
+function renderVersions() {
+  const me = all.find(x => x.path === cur);
+  if (!me) { $("#versions").innerHTML = ""; return; }
+  const sib = all.filter(x => x.folder === me.folder && stem(x.name) === stem(me.name))
+                 .sort((a, b) => a.mtime - b.mtime);
+  const html = sib.length < 2 ? "" : sib.map(x =>
+    `<button data-p="${esc(x.path)}" class="${x.path === cur ? "on" : ""}" title="${esc(x.name)}">${esc(x.name.replace(/\.(mp4|mov|m4v)$/i, ""))}${x.open ? `<span class="badge">${x.open}</span>` : ""}</button>`).join("");
+  if ($("#versions").innerHTML !== html) $("#versions").innerHTML = html;
+}
+$("#versions").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.p === cur) return;
+  const t = v.currentTime; open(b.dataset.p, t);            // compare versions at the same moment
+});
+
+async function open(p, at) {
+  cur = p; segs = null; notesSig = ""; pinT = null; armed = null;
+  edit = null; work = null; sel = null; showAll = false; draftSig = null; $("#tShots").hidden = true; $("#tShots").textContent = "Shots"; renderTicks();
+  try { history.replaceState(null, "", "#" + encodeURIComponent(p)); } catch (e) {}
+  const row = all.find(x => x.path === p); curMtime = row ? row.mtime : 0;
+  renderList(); renderVersions();
+  $("#empty").hidden = true; v.hidden = false;
+  v.src = "/media?" + q(p) + "&m=" + curMtime;
+  if (at) v.addEventListener("loadedmetadata", () => seek(at), {once: true});
+  $("#title").textContent = p.split("/").pop();
+  try {
+    const info = await api("/api/info?" + q(p));
+    fps = info.fps || 30;
+    $("#meta").textContent = `${info.width}×${info.height} · ${fps} fps`;
+  } catch (e) {}
+  await loadNotes();
+  await loadEdit();
+}
+
+// ---------- notes ----------
+async function loadNotes() {
+  if (!cur) return;
+  const p = cur;
+  let n; try { n = await api("/api/notes?" + q(p)); } catch (e) { return; }
+  if (p !== cur) return;                                     // switched videos while loading
+  const sig = JSON.stringify(n.map(x => [x.id, x.t, x.text, x.status, x.reply]));
+  if (sig === notesSig) return;                              // nothing changed: keep scroll and button states
+  const before = new Map(notes.map(x => [x.id, x.status]));
+  const fixed = notesSig && n.filter(x => x.status === "resolved" && before.get(x.id) === "open").length;
+  notes = n; notesSig = sig;
+  if (fixed) toast(`${fixed} note${fixed > 1 ? "s" : ""} resolved`);
+  renderNotes(); renderMarks();
+  const row = all.find(x => x.path === cur);
+  if (row) { row.open = notes.filter(x => x.status === "open").length; renderList(); renderVersions(); }
+}
+function renderMarks() {
+  $("#bar").querySelectorAll(".mark").forEach(m => m.remove());
+  if (!v.duration) return;
+  notes.forEach(n => {
+    const m = document.createElement("div");
+    m.className = "mark " + n.status; m.style.left = (n.t / v.duration * 100) + "%";
+    m.title = tc(n.t) + " " + n.text;
+    m.addEventListener("pointerdown", e => { e.stopPropagation(); seek(n.t); });
+    $("#bar").appendChild(m);
+  });
+}
+function counts() {
+  const o = notes.filter(n => n.status === "open").length, d = notes.length - o;
+  $("#cOpen").textContent = o || ""; $("#cDone").textContent = d || "";
+}
+function renderNotes() {
+  counts();
+  if (tab === "text" || tab === "shots") return;            // the transcript and shots panels are left alone
+  const list = notes.filter(n => n.status === tab);
+  $("#panel").innerHTML = list.length ? list.map(n => `
+    <div class="note ${n.status}">
+      ${n.thumb ? `<img src="${n.thumb}" alt="Frame at ${tc(n.t)}" data-t="${n.t}">` : `<span></span>`}
+      <div>
+        <button class="t" data-t="${n.t}">${tc(n.t)}</button>
+        <p>${esc(n.text)}</p>
+        ${n.reply ? `<div class="reply">Claude: ${esc(n.reply)}</div>` : ""}
+        <div class="acts">
+          <button data-id="${n.id}" data-act="${n.status === "open" ? "resolved" : "open"}">${n.status === "open" ? "Resolve" : "Reopen"}</button>
+          <button data-id="${n.id}" data-act="delete" class="${armed === n.id ? "warn" : ""}">${armed === n.id ? "Confirm delete" : "Delete"}</button>
+        </div>
+      </div>
+    </div>`).join("")
+    : `<div class="empty">${tab === "open" ? (cur ? "No open notes. Scrub to a moment and type a note below." : "Pick a video first.") : "Nothing resolved yet."}</div>`;
+}
+$("#panel").addEventListener("click", async e => {
+  const t = e.target.closest("[data-t]"); if (t) return seek(+t.dataset.t);
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  if (a.dataset.act === "delete" && armed !== a.dataset.id) {  // first click arms, second deletes
+    armed = a.dataset.id; renderNotes();
+    setTimeout(() => { if (armed === a.dataset.id) { armed = null; renderNotes(); } }, 5000);
+    return;
+  }
+  armed = null;
+  const body = a.dataset.act === "delete" ? {id: a.dataset.id, delete: true} : {id: a.dataset.id, status: a.dataset.act};
+  try { await api("/api/notes/update?" + q(cur), body); } catch (e) { return; }
+  notesSig = ""; loadNotes();
+});
+
+// ---------- transcript ----------
+function renderText() {
+  if (!cur) { $("#panel").innerHTML = `<div class="empty">Pick a video first.</div>`; return; }
+  if (transcribing) { $("#panel").innerHTML = `<div class="empty">Transcribing on this Mac…</div>`; return; }
+  if (!segs) {
+    $("#panel").innerHTML = `<div class="empty"><button id="mk">Make transcript</button><p class="hint">Runs on this Mac, about 20–60 seconds. English and Spanish.</p></div>`;
+    $("#mk").onclick = async () => {
+      const p = cur; transcribing = true; renderText();
+      let r; try { r = await api("/api/transcript?" + q(p)); } catch (e) { r = {error: "Transcription failed."}; }
+      transcribing = false;
+      if (p !== cur) return;
+      if (r.error) { $("#panel").innerHTML = `<div class="empty">${esc(r.error)}</div>`; return; }
+      segs = r.segments; if (tab === "text") renderText();
+    };
+    return;
+  }
+  $("#panel").innerHTML = segs.map((s, i) => `<button class="seg" data-i="${i}" data-t="${s.t}"><span class="mono">${tc(s.t).slice(3, 8)}</span><span>${esc(s.text)}</span></button>`).join("")
+    || `<div class="empty">No speech found.</div>`;
+}
+function setTab(t) {
+  tab = t;
+  ["tOpen", "tDone", "tText", "tShots"].forEach((id, i) => $("#" + id).classList.toggle("on", ["open", "resolved", "text", "shots"][i] === t));
+  t === "text" ? renderText() : t === "shots" ? renderShots() : renderNotes();
+}
+$("#tShots").onclick = () => setTab("shots");
+$("#tOpen").onclick = () => setTab("open"); $("#tDone").onclick = () => setTab("resolved"); $("#tText").onclick = () => setTab("text");
+
+
+// ---------- shots: swap takes, reorder, trim, rebuild (listing Reels with an edit.json) ----------
+const KEYS = ["id", "list", "clip", "start", "dur"];
+const slim = a => a.map(x => KEYS.map(k => x[k]));
+const isDirty = () => !!(edit && work) && JSON.stringify(slim(work)) !== JSON.stringify(slim(edit.segments));
+const clipOf = n => clips.find(c => c.name === n);
+const canEdit = x => x && x.phone && !x.ramp && x.list !== "opener";
+const thumbUrl = (clip, t) => `/clipthumb?${q(cur)}&clip=${encodeURIComponent(clip)}&t=${Math.max(0, t).toFixed(1)}`;
+function starts(a) { let t = 0; return a.map(x => { const s = t; t += x.dur; return s; }); }
+function segAt(t) { const st = starts(edit.segments); let k = 0; st.forEach((s, i) => { if (t >= s - 0.001) k = i; }); return k; }
+async function loadEdit() {
+  const p = cur; let r;
+  try { r = await api("/api/edit?" + q(p)); } catch (e) { return; }
+  if (p !== cur) return;
+  edit = r.edit; clips = r.clips || [];
+  work = edit ? JSON.parse(JSON.stringify(edit.segments)) : null;
+  if (edit && Array.isArray(r.draft) && r.draft.length) {     // unrendered changes saved earlier: bring them back
+    const ok = r.draft.every(x => x && (x.list === "opener" || clips.some(c => c.name === x.clip)) &&
+                                  (!x.id || edit.segments.some(e => e.id === x.id)));
+    if (ok) { work = r.draft; buildMsg = ""; toast("Your unrendered changes are back" + (r.draft_saved ? " (saved " + r.draft_saved + ")" : "")); }
+  }
+  $("#tShots").hidden = !edit;
+  renderTicks(); saveDraft();
+  if (tab === "shots") edit ? renderShots() : setTab("open");
+  else if (edit && tab === "open" && !notes.some(n => n.status === "open")) setTab("shots");   // nothing to read: start on the shot list
+}
+function renderTicks() {
+  $("#bar").querySelectorAll(".tick").forEach(m => m.remove());
+  if (!edit || !v.duration) return;
+  starts(edit.segments).slice(1).forEach(s => {
+    const m = document.createElement("div"); m.className = "tick"; m.style.left = (s / v.duration * 100) + "%";
+    $("#bar").appendChild(m);
+  });
+}
+function takeTile(c, inEdit) {
+  return `<button class="take" data-clip="${esc(c.name)}" title="Click to use this take · hover to play">
+    <img loading="lazy" src="${thumbUrl(c.name, c.dur / 2)}" alt="">
+    ${inEdit ? `<span class="used">in edit</span>` : ""}<span class="add" data-add="${esc(c.name)}" title="Add as a new shot after this one">+</span>
+    <span class="lab">${esc(c.name.replace(/^IMG_/, ""))} · ${c.dur.toFixed(1)}s</span></button>`;
+}
+function detailHtml(x) {
+  const c = clipOf(x.clip), used = new Set(work.map(w => w.clip));
+  const room = c && c.room;
+  const same = room ? clips.filter(k => k.room === room && k.name !== x.clip) : [];
+  let html = `<div class="detail"><div class="trim">
+      <span>Starts at</span><button data-trim="start:-0.1">−</button><span class="val">${x.start.toFixed(1)}s</span><button data-trim="start:0.1">+</button>
+      <span>Length</span><button data-trim="dur:-0.1">−</button><span class="val">${x.dur.toFixed(1)}s</span><button data-trim="dur:0.1">+</button>
+      ${x.list === "shots" ? `<button class="rm" data-rm="1">Remove</button>` : ""}</div>`;
+  if (room) html += `<div class="hint">${same.length ? `Other takes of ${esc(room)}: hover to play, click to use.` : `No other takes of ${esc(room)}.`}</div>
+      ${same.length ? `<div class="takes">${same.map(k => takeTile(k, used.has(k.name))).join("")}</div>` : ""}`;
+  if (showAll || !room) {
+    const rest = clips.filter(k => !used.has(k.name) && !(room && k.room === room)), groups = {};
+    rest.forEach(k => (groups[k.room || "Other clips"] ||= []).push(k));
+    html += Object.entries(groups).map(([g, ks]) => `<div class="room">${esc(g)}</div><div class="takes">${ks.map(k => takeTile(k, false)).join("")}</div>`).join("")
+      || `<div class="hint">Every clip is already in the edit.</div>`;
+  }
+  if (room) html += `<button class="linkbtn" data-all="1">${showAll ? "Hide the other rooms" : "Show unused clips from other rooms"}</button>`;
+  return html + `</div>`;
+}
+let draftSig = null;
+function saveDraft() {                                         // every change is kept on the server until Rebuild or Reset
+  if (!edit || !work || building) return;
+  const dirty = isDirty(), sig = dirty ? JSON.stringify(slim(work)) : "";
+  $("#tShots").innerHTML = "Shots" + (dirty ? `<span class="dot" title="Changes not rendered yet"></span>` : "");
+  if (sig === draftSig) return;
+  draftSig = sig;
+  const p = cur;
+  api("/api/edit/draft?" + q(p), dirty ? {title: edit.title, segments: work} : {clear: true}).catch(() => {});
+}
+function renderShots() {
+  if (!edit || !work) { $("#panel").innerHTML = `<div class="empty">This video has no shot list to edit.</div>`; return; }
+  saveDraft();
+  const dirty = isDirty(), total = work.reduce((a, x) => a + x.dur, 0);
+  const st = building ? "Rendering the new version, about a minute…" : buildMsg ? buildMsg
+           : dirty ? `Changes saved, not in the video yet. Press Rebuild to render them · ${total.toFixed(1)}s` : `${work.length} shots · ${total.toFixed(1)}s`;
+  let n = 0;
+  $("#panel").innerHTML = `<div class="edbar"><button class="go" id="rebuild" ${dirty && !building ? "" : "disabled"}>Rebuild</button>
+      <button id="resetEd" ${dirty && !building ? "" : "disabled"}>Reset</button><span class="st${buildMsg && !building ? " err" : dirty && !building ? " dirty" : ""}">${esc(st)}</span></div>` +
+    work.map((x, i) => {
+      const c = clipOf(x.clip), ok = canEdit(x), o = x.id && edit.segments.find(e => e.id === x.id);
+      const changed = !o ? "new" : o.clip !== x.clip ? "swapped" : (o.start !== x.start || o.dur !== x.dur) ? "trimmed" : "";
+      const label = x.list === "opener" ? "Drone opener" : (c && c.room) || (x.list === "closing" ? "Closing" : "Shot");
+      n++;
+      return `<div class="shot${sel === i ? " sel" : ""}${ok ? "" : " locked"}" data-i="${i}" ${x.list === "shots" && !building ? `draggable="true"` : ""}>
+          <span class="grip">${x.list === "shots" ? "⋮⋮" : ""}</span>
+          ${x.phone ? `<img loading="lazy" src="${thumbUrl(x.clip, x.start + x.dur / 2)}" alt="">` : `<span></span>`}
+          <div style="min-width:0"><div class="nm">${n}. ${esc(label)}${x.list === "closing" && c && c.room ? " (closing)" : ""}</div>
+            <div class="sub">${esc(String(x.clip).replace(/^IMG_/, ""))} · ${x.dur.toFixed(1)}s${ok ? "" : " · fixed"}</div></div>
+          <span class="chg">${changed}</span></div>` + (sel === i && ok && !building ? detailHtml(x) : "");
+    }).join("");
+}
+function fitShot(x) {                                          // keep start + length inside the clip
+  const L = (clipOf(x.clip) || {dur: 99}).dur;
+  x.dur = +Math.max(0.4, Math.min(x.dur, L - 0.05)).toFixed(2);
+  x.start = +Math.max(0, Math.min(x.start, L - x.dur - 0.02)).toFixed(2);
+}
+$("#panel").addEventListener("click", async e => {
+  if (tab !== "shots" || !work) return;
+  if (e.target.closest("#rebuild")) return rebuild();
+  if (e.target.closest("#resetEd")) { work = JSON.parse(JSON.stringify(edit.segments)); sel = null; buildMsg = ""; return renderShots(); }
+  if (building) return;
+  const x = work[sel];
+  const add = e.target.closest("[data-add]");
+  if (add) {                                                   // new shot right after the selected one
+    const n = {id: null, list: "shots", clip: add.dataset.add, start: 0.5, dur: 1.2, phone: true, ramp: false, text: false};
+    fitShot(n);
+    let at = x && x.list === "shots" ? sel + 1 : work.findIndex(w => w.list === "closing");
+    if (at < 0) at = work.length;
+    if (x && x.list === "intro") at = work.findIndex(w => w.list === "shots");
+    work.splice(at, 0, n); sel = at; buildMsg = ""; return renderShots();
+  }
+  const take = e.target.closest(".take");
+  if (take && x) {
+    if (x.text) toast("The text on this shot is dropped with the swap");
+    x.clip = take.dataset.clip; x.start = 0.5; fitShot(x); buildMsg = ""; return renderShots();
+  }
+  const tr = e.target.closest("[data-trim]");
+  if (tr && x) { const [k, d] = tr.dataset.trim.split(":"); x[k] = +(x[k] + +d).toFixed(2); fitShot(x); buildMsg = ""; return renderShots(); }
+  if (e.target.closest("[data-rm]") && x) {
+    if (work.filter(w => w.list === "shots").length < 2) return toast("An edit needs at least one shot");
+    work.splice(sel, 1); sel = null; buildMsg = ""; return renderShots();
+  }
+  if (e.target.closest("[data-all]")) { showAll = !showAll; return renderShots(); }
+  const row = e.target.closest(".shot");
+  if (row) {
+    const i = +row.dataset.i;
+    if (!isDirty()) seek(starts(edit.segments)[i] + 0.02);    // the picture still matches the list
+    sel = sel === i ? null : i; showAll = false; renderShots();
+    const el = document.querySelector(".shot.sel"); if (el) el.scrollIntoView({block: "nearest"});
+  }
+});
+// hover a take to play it in place
+$("#panel").addEventListener("mouseover", e => {
+  const t = e.target.closest(".take"); if (!t || t.querySelector("video")) return;
+  const m = document.createElement("video");
+  m.muted = true; m.loop = true; m.playsInline = true; m.src = `/clip?${q(cur)}&clip=${encodeURIComponent(t.dataset.clip)}`;
+  t.insertBefore(m, t.querySelector(".used, .add")); m.play().catch(() => {});
+});
+$("#panel").addEventListener("mouseout", e => {
+  const t = e.target.closest(".take"); if (!t || t.contains(e.relatedTarget)) return;
+  const m = t.querySelector("video"); if (m) { m.removeAttribute("src"); m.load(); m.remove(); }
+});
+// drag a shot to a new place in the main run
+$("#panel").addEventListener("dragstart", e => {
+  const r = e.target.closest(".shot[draggable]"); if (!r) return;
+  dragI = +r.dataset.i; r.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(dragI));
+});
+$("#panel").addEventListener("dragover", e => {
+  const r = e.target.closest(".shot"); if (dragI === null || !r || work[+r.dataset.i].list !== "shots") return;
+  e.preventDefault();
+  document.querySelectorAll(".shot.over").forEach(el => el.classList.remove("over")); r.classList.add("over");
+});
+$("#panel").addEventListener("drop", e => {
+  const r = e.target.closest(".shot"); if (dragI === null || !r) return;
+  e.preventDefault();
+  const to = +r.dataset.i;
+  if (work[to].list === "shots" && to !== dragI) {
+    const [m] = work.splice(dragI, 1); work.splice(to, 0, m); sel = null; buildMsg = "";
+  }
+  dragI = null; renderShots();
+});
+$("#panel").addEventListener("dragend", () => { if (dragI !== null) { dragI = null; renderShots(); } });
+async function rebuild() {
+  if (building || !isDirty()) return;
+  const from = cur, at = v.currentTime;
+  building = true; buildMsg = ""; sel = null; renderShots();
+  let r;
+  try {
+    r = await api("/api/edit/rebuild?" + q(from), {segments: work.filter(x => x.list !== "opener").map(x => ({id: x.id, list: x.list, clip: x.clip, start: x.start, dur: x.dur}))});
+  } catch (e) { building = false; buildMsg = "Couldn't start the rebuild: " + e.message; $("#status").textContent = ""; return renderShots(); }
+  const target = r.video;
+  const poll = async () => {
+    let j; try { j = await api("/api/edit?" + q(from)); } catch (e) { return setTimeout(poll, 3000); }
+    const b = j.build || {};
+    if (b.state === "running") return setTimeout(poll, 2000);
+    building = false;
+    if (!b.state) {                                            // the server restarted mid-render: trust the file list
+      await loadList();
+      if (!all.some(x => x.path === target)) { buildMsg = "The rebuild was interrupted. Press Rebuild again."; await loadEdit(); if (cur === from) renderShots(); return; }
+    }
+    if (b.state === "error") { buildMsg = "The rebuild failed, nothing was changed. " + (b.error || ""); if (cur === from) renderShots(); return; }
+    await loadList();
+    if (cur === from) { await open(target, at); setTab("shots"); toast("New version rendered"); }
+  };
+  setTimeout(poll, 2000);
+}
+
+window.addEventListener("beforeunload", e => { if (isDirty() || building) { e.preventDefault(); e.returnValue = ""; } });
+// ---------- player ----------
+function seek(t) {
+  v.currentTime = Math.max(0, Math.min(v.duration || 0, t));
+  if ($("#note").value.trim()) { pinT = v.currentTime; $("#at").textContent = "@ " + tc(pinT); }   // a draft follows the scrub
+}
+function step(frames) { v.pause(); seek(v.currentTime + frames / fps); }
+$("#play").onclick = () => v.paused ? v.play() : v.pause();
+$("#back5").onclick = () => seek(v.currentTime - 5); $("#fwd5").onclick = () => seek(v.currentTime + 5);
+$("#prevf").onclick = () => step(-1); $("#nextf").onclick = () => step(1);
+const speeds = [0.5, 1, 1.5, 2];
+$("#speed").onclick = () => { speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length]; v.playbackRate = speed; $("#speed").textContent = speed + "×"; };
+$("#mute").onclick = () => { v.muted = !v.muted; $("#mute").textContent = v.muted ? "Muted" : "Sound"; };
+$("#vol").oninput = e => { v.volume = +e.target.value; };
+$("#full").onclick = () => { const s = $("#stage"); document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen && s.requestFullscreen().catch(() => {}); };
+v.onplay = () => $("#play").textContent = "Pause";
+v.onpause = () => $("#play").textContent = "Play";
+v.onloadedmetadata = () => { v.playbackRate = speed; renderMarks(); renderTicks(); v.ontimeupdate(); };   // a new src resets the rate
+v.ontimeupdate = () => {
+  const p = v.duration ? v.currentTime / v.duration * 100 : 0;
+  $("#fill").style.width = p + "%"; $("#head").style.left = p + "%";
+  $("#tc").innerHTML = `${tc(v.currentTime)} <small>/ ${tc(v.duration || 0)}</small>`;
+  if (pinT === null) $("#at").textContent = "@ " + tc(v.currentTime);
+  if (tab === "shots" && work && !isDirty()) {
+    const k = segAt(v.currentTime);
+    document.querySelectorAll(".shot").forEach(el => el.classList.toggle("now", +el.dataset.i === k));
+  }
+  if (tab === "text" && segs) {
+    document.querySelectorAll(".seg").forEach(el => {
+      const s = segs[+el.dataset.i];
+      el.classList.toggle("now", v.currentTime >= s.t && v.currentTime < s.end);
+    });
+  }
+};
+let dragging = false;
+const barSeek = e => { const r = $("#bar").getBoundingClientRect(); seek((e.clientX - r.left) / r.width * (v.duration || 0)); };
+$("#bar").addEventListener("pointerdown", e => { dragging = true; $("#bar").setPointerCapture(e.pointerId); barSeek(e); });
+$("#bar").addEventListener("pointermove", e => dragging && barSeek(e));
+$("#bar").addEventListener("pointerup", () => dragging = false);
+
+// ---------- writing a note ----------
+$("#note").addEventListener("focus", () => { v.pause(); if (pinT === null) pinT = v.currentTime; $("#at").textContent = "@ " + tc(pinT); });
+$("#note").addEventListener("blur", () => { if (!$("#note").value.trim()) pinT = null; });
+$("#note").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); post(); }
+  if (e.key === "Escape") { $("#note").value = ""; pinT = null; $("#note").blur(); }
+});
+$("#post").onclick = post;
+function thumb() {
+  try {
+    const c = document.createElement("canvas"), w = 180;
+    c.width = w; c.height = Math.round(w * v.videoHeight / v.videoWidth);
+    c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.7);
+  } catch (e) { return null; }
+}
+let posting = false;
+async function post() {
+  const text = $("#note").value.trim();
+  if (!cur || !text || posting) return;
+  posting = true;
+  const t = pinT ?? v.currentTime;
+  if (Math.abs(v.currentTime - t) > 0.02) {                 // grab the thumbnail from the pinned frame
+    v.currentTime = t; await new Promise(r => v.addEventListener("seeked", r, {once: true}));
+  }
+  try {
+    await api("/api/notes?" + q(cur), {t, text, thumb: thumb()});
+    $("#note").value = ""; pinT = null; $("#note").blur();
+    notesSig = ""; setTab("open"); await loadNotes();
+  } catch (e) {}                                            // the draft stays in the box if saving failed
+  posting = false;
+}
+
+// ---------- keyboard ----------
+document.addEventListener("keydown", e => {
+  if (e.target.matches("textarea, input:not([type=range])") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  const map = {" ": () => $("#play").click(), k: () => $("#play").click(), arrowleft: () => seek(v.currentTime - 5),
+    j: () => seek(v.currentTime - 5), arrowright: () => seek(v.currentTime + 5), l: () => seek(v.currentTime + 5),
+    ",": () => step(-1), ".": () => step(1), m: () => $("#mute").click(), f: () => $("#full").click(),
+    n: () => $("#note").focus(), c: () => $("#note").focus()};
+  if (!map[k] || !cur) return;
+  e.preventDefault();
+  if (document.activeElement && document.activeElement.matches("button, input[type=range]")) document.activeElement.blur();   // no double toggle on a focused button
+  map[k]();
+});
+
+setInterval(() => { if (document.visibilityState === "visible") { loadNotes(); } }, 3000);   // Claude's replies
+setInterval(() => { if (document.visibilityState === "visible") loadList(); }, 8000);        // new renders
+function fromHash() { const h = decodeURIComponent(location.hash.slice(1)); if (h && h !== cur && all.some(x => x.path === h)) open(h); }
+window.addEventListener("hashchange", fromHash);
+loadList().then(fromHash);
+</script>
+</body>
+</html>
